@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FraudShield: Scam Time Machine</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='8') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-badge">FraudShield · Scam Time Machine</div>
+        <h1>Live the scam safely, before it happens to you.</h1>
+      </div>
+      <div class="trust-pills" aria-label="Safety guarantees">
+        <span class="trust-pill">🔒 Links Never Opened</span>
+        <span class="trust-pill">🗑️ Messages Never Stored</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Step 1: Input Panel -->
+    <section class="card input-panel" aria-labelledby="input-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="input-heading">Paste a Suspicious SMS or WhatsApp Message</h2>
+          <p class="subtext">
+            Messages are never stored. When AI is on, your text is sent to Google Gemini for analysis.
+          </p>
+        </div>
+        <div class="sample-buttons" id="sample-buttons" aria-label="Try a sample message"></div>
+      </div>
+
+      <form id="analyze-form" class="analyze-form">
+        <label class="sr-only" for="message-input">Suspicious message text</label>
+        <textarea
+          id="message-input"
+          name="message"
+          rows="4"
+          maxlength="2500"
+          placeholder="Paste the message here, or pick a sample above..."
+          required
+        ></textarea>
+        <div class="form-actions">
+          <button type="submit" id="analyze-btn" class="btn btn-primary btn-lg">
+            Check What Happens Next
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-secondary btn-lg">
+            Clear
+          </button>
+          <button type="button" id="panic-btn" class="btn btn-danger-outline btn-lg">
+            🆘 I Already Did It
+          </button>
+          <span id="char-counter" class="char-counter">0 / 2500</span>
+        </div>
+      </form>
+
+      <div id="loading-banner" class="loading-banner hidden" role="status">
+        ⏳ Checking your message... AI analysis can take a few seconds.
+      </div>
+      <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+    </section>
+
+    <!-- Step 2-7: First Screen Summary + Interactive Phone Simulation -->
+    <section id="timeline-stage" class="timeline-stage hidden" aria-live="polite">
+      <!-- Summary Verdict Card -->
+      <div class="card assessment-banner" id="assessment-banner">
+        <div class="assessment-top">
+          <span id="status-pill" class="pill pill-warn">Risk Level</span>
+          <span id="source-pill" class="source-note">Source</span>
+        </div>
+
+        <h2 id="assessment-headline" class="assessment-headline"></h2>
+
+        <div class="first-screen-grid">
+          <div class="summary-tile">
+            <span class="tile-label">Scam type</span>
+            <p id="scam-type-text" class="tile-text"></p>
+          </div>
+          <div class="summary-tile">
+            <span id="intent-label" class="tile-label">What the scammer wants</span>
+            <p id="what-scammer-wants" class="tile-text"></p>
+          </div>
+          <div class="summary-tile tile-action">
+            <span class="tile-label">One safe action now</span>
+            <p id="one-thing-now" class="tile-text"></p>
+          </div>
+        </div>
+
+        <p id="safety-disclaimer" class="safety-disclaimer"></p>
+        <div id="urls-detected-row" class="urls-row hidden"></div>
+        <p id="gemini-status-note" class="meta-note"></p>
+      </div>
+
+      <p id="low-signal-note" class="low-signal-note hidden">
+        No obvious scam signals found. This doesn't guarantee safety. Verify independently.
+      </p>
+
+      <!-- HERO: Phone Mockup + Path Simulation -->
+      <div id="phone-simulation-section" class="card timeline-centerpiece">
+        <div class="timeline-header-row">
+          <div>
+            <h2 class="timeline-title">Interactive Phone Simulation</h2>
+            <p class="prediction-plain">Predicted, not certain.</p>
+          </div>
+          <span id="mode-pill" class="source-note">Timeline Mode</span>
+        </div>
+
+        <div class="choice-section">
+          <p class="choice-heading">Choose a path below:</p>
+          <div id="branch-filter-bar" class="path-cards-grid" role="tablist" aria-label="Choose a path"></div>
+        </div>
+
+        <!-- Two-Column Hero Stage: Phone Mockup + Scene Controls / Risk Meter -->
+        <div class="simulation-stage-grid">
+          <!-- Phone Mockup -->
+          <div class="phone-wrapper" aria-label="Safe phone simulation">
+            <div class="phone-frame">
+              <div class="phone-notch" aria-hidden="true"></div>
+              <div id="phone-screen" class="phone-screen">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Scene Controls, Rising Risk Meter, Next / Break the Chain, Warning Signs -->
+          <div class="sim-controls-col">
+            <div id="timeline-risk-meter" class="timeline-risk-meter hidden" aria-live="polite">
+              <div class="timeline-risk-top">
+                <span id="timeline-risk-label" class="timeline-risk-label">Risk Level</span>
+                <span id="timeline-risk-pct" class="timeline-risk-pct">0%</span>
+              </div>
+              <div class="timeline-risk-track">
+                <div id="timeline-risk-fill" class="timeline-risk-fill"></div>
+              </div>
+            </div>
+
+            <div id="interactive-timeline-body" class="interactive-timeline-body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXTRAS IN TABS -->
+    <section id="supporting-features" class="card supporting-tabs-card hidden" aria-label="Extra analysis tools">
+      <div class="tabs-header" role="tablist" aria-label="Analysis tools">
+        <button type="button" class="tool-tab active" data-tab="xray" role="tab" aria-selected="true">
+          🔍 Scam X-Ray
+        </button>
+        <button type="button" class="tool-tab" data-tab="pressure" role="tab" aria-selected="false">
+          📊 Pressure Meter
+        </button>
+        <button type="button" class="tool-tab" data-tab="family" role="tab" aria-selected="false">
+          👨‍👩‍👧 Family Rescue Card
+        </button>
+      </div>
+      <div id="supporting-tab-panel" class="tab-panel-body"></div>
+    </section>
+
+    <!-- ON-DEMAND RECOVERY SECTION -->
+    <section id="recovery-section" class="card recovery-card hidden" aria-live="polite">
+      <div class="feature-header">
+        <h2>🆘 I Already Did It — Emergency Recovery</h2>
+        <button type="button" id="close-recovery-btn" class="btn btn-secondary">Close</button>
+      </div>
+      <p class="subtext">
+        Stay calm. Tell us what happened so we show the right steps:
+      </p>
+
+      <div class="what-happened-grid" id="what-happened-grid">
+        <label class="happened-option">
+          <input type="checkbox" value="clicked">
+          <span>🔗 I clicked a link</span>
+        </label>
+        <label class="happened-option">
+          <input type="checkbox" value="paid">
+          <span>💸 I paid money</span>
+        </label>
+        <label class="happened-option">
+          <input type="checkbox" value="shared_otp">
+          <span>🔑 I shared an OTP / PIN</span>
+        </label>
+        <label class="happened-option">
+          <input type="checkbox" value="installed_app">
+          <span>📱 I installed an app / APK</span>
+        </label>
+      </div>
+
+      <div id="recovery-steps-container" class="recovery-steps-container hidden"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        FraudShield · Never guarantees safety ·
+        India Cyber Fraud Helpline: <strong>1930</strong> · <strong>cybercrime.gov.in</strong>
+      </p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js', v='8') }}"></script>
+  <script src="{{ url_for('static', filename='js/features.js', v='8') }}"></script>
+</body>
+</html>
